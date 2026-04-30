@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login | AttendIQ</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 450px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .login-methods {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .login-method-btn {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            color: var(--text-secondary);
+        }
+
+        .login-method-btn.active {
+            border-color: var(--accent);
+            background: rgba(108, 99, 255, 0.1);
+            color: var(--accent);
+        }
+
+        .login-method-btn i { font-size: 1.5rem; }
+        .login-method-btn span { font-size: 0.8rem; font-weight: 600; }
+
+        .biometric-area {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 0;
+            text-align: center;
+            gap: 20px;
+        }
+
+        .biometric-area.active { display: flex; }
+
+        .biometric-icon {
+            font-size: 4rem;
+            color: var(--accent);
+            animation: pulse 2s infinite;
+        }
+
+        .biometric-status {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .auth-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+</head>
+<body>
+    <button class="btn btn-ghost theme-toggle" id="themeToggle" style="position: fixed; top: 20px; right: 20px; z-index: 100;">
+        <i class="fas fa-moon"></i>
+    </button>
+    <div class="auth-container">
+        <div class="glass-card auth-box">
+            <div class="text-center mb-24">
+                <a href="index.html" style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); text-decoration: none;">
+                    <i class="fas fa-fingerprint text-accent"></i> AttendIQ
+                </a>
+                <h2 class="mt-8">Student Login</h2>
+                <p class="text-sm">Welcome back! Please login to your account.</p>
+            </div>
+
+            <div class="login-methods">
+                <div class="login-method-btn active" id="methodPassword">
+                    <i class="fas fa-key"></i>
+                    <span>Password</span>
+                </div>
+                <div class="login-method-btn" id="methodBiometric">
+                    <i class="fas fa-face-viewfinder"></i>
+                    <span>Biometric</span>
+                </div>
+            </div>
+
+            <!-- Password Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Registration Number</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-id-card input-icon"></i>
+                        <input type="text" class="form-control" placeholder="AP241100XXXX" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <div class="flex justify-between items-center mb-16">
+                    <label class="flex items-center gap-8 text-xs cursor-pointer">
+                        <input type="checkbox" style="width: 14px; height: 14px;">
+                        Remember me
+                    </label>
+                    <a href="#" class="text-xs" id="forgotPassword">Forgot Password?</a>
+                </div>
+
+                <!-- Bot Check Simulation -->
+                <div id="captchaArea" class="form-group mb-16">
+                     <label class="flex items-center gap-8 glass-card p-12 text-sm cursor-pointer" style="padding: 12px;">
+                        <input type="checkbox" id="captchaCheck" style="width: 18px; height: 18px;">
+                        <span>I am not a robot</span>
+                     </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Login</button>
+            </form>
+
+            <!-- Biometric Area -->
+            <div id="biometricArea" class="biometric-area">
+                <div class="biometric-icon" id="biometricIcon">
+                    <i class="fas fa-face-viewfinder"></i>
+                </div>
+                <div>
+                    <h4 id="biometricTitle">Scan Face ID</h4>
+                    <p class="biometric-status" id="biometricStatus">Position your face in front of the camera</p>
+                </div>
+                <div class="flex gap-12 w-full">
+                    <button class="btn btn-ghost btn-full" id="toggleBioType">Use Fingerprint</button>
+                </div>
+            </div>
+
+            <div class="auth-footer">
+                <p>New Student? <a href="#">Contact Admin</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/srmap-db.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const methodPassword = document.getElementById('methodPassword');
+        const methodBiometric = document.getElementById('methodBiometric');
+        const loginForm = document.getElementById('loginForm');
+        const biometricArea = document.getElementById('biometricArea');
+        const bioIcon = document.getElementById('biometricIcon');
+        const bioTitle = document.getElementById('biometricTitle');
+        const toggleBio = document.getElementById('toggleBioType');
+
+        methodPassword.addEventListener('click', () => {
+            methodPassword.classList.add('active');
+            methodBiometric.classList.remove('active');
+            loginForm.style.display = 'block';
+            biometricArea.classList.remove('active');
+        });
+
+        methodBiometric.addEventListener('click', () => {
+            methodBiometric.classList.add('active');
+            methodPassword.classList.remove('active');
+            loginForm.style.display = 'none';
+            biometricArea.classList.add('active');
+            startBiometricSim();
+        });
+
+        toggleBio.addEventListener('click', () => {
+            const current = bioIcon.querySelector('i').className;
+            if (current.includes('face')) {
+                bioIcon.innerHTML = '<i class="fas fa-fingerprint"></i>';
+                bioTitle.innerText = 'Scan Fingerprint';
+                toggleBio.innerText = 'Use Face ID';
+            } else {
+                bioIcon.innerHTML = '<i class="fas fa-face-viewfinder"></i>';
+                bioTitle.innerText = 'Scan Face ID';
+                toggleBio.innerText = 'Use Fingerprint';
+            }
+            startBiometricSim();
+        });
+
+        function startBiometricSim() {
+            document.getElementById('biometricStatus').innerText = 'Scanning...';
+            setTimeout(() => {
+                document.getElementById('biometricStatus').innerText = 'Verifying...';
+                setTimeout(() => {
+                    Swal.fire({
+                        title: 'Authenticated!',
+                        text: 'Biometric verification successful.',
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.href = 'student-dashboard.html';
+                    });
+                }, 1500);
+            }, 1000);
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if(!document.getElementById('captchaCheck').checked) {
+                Swal.fire('Error', 'Please complete the robot verification', 'error');
+                return;
+            }
+            // Logic handled in auth.js
+            handleStudentLogin();
+        });
+
+        document.getElementById('forgotPassword').addEventListener('click', (e) => {
+            e.preventDefault();
+            handleForgotPassword('Student');
+        });
+    </script>
+    <script src="js/api-client.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+</body>
+</html>

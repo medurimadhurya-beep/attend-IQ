@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Login | AttendIQ</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-box {
+            width: 100%;
+            max-width: 450px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #otpForm { display: none; }
+    </style>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+</head>
+<body>
+    <button class="btn btn-ghost theme-toggle" id="themeToggle" style="position: fixed; top: 20px; right: 20px; z-index: 100;">
+        <i class="fas fa-moon"></i>
+    </button>
+    <div class="auth-container">
+        <div class="glass-card auth-box">
+            <div class="text-center mb-24">
+                <a href="index.html" style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary); text-decoration: none;">
+                    <i class="fas fa-fingerprint text-accent"></i> AttendIQ
+                </a>
+                <h2 class="mt-8">Faculty Login</h2>
+                <p class="text-sm">Manage your classes and students.</p>
+            </div>
+
+            <!-- Email/Password Form -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-envelope input-icon"></i>
+                        <input type="email" class="form-control" placeholder="faculty@institute.edu" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon-wrapper">
+                        <i class="fas fa-lock input-icon"></i>
+                        <input type="password" class="form-control" placeholder="••••••••" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Next Step</button>
+            </form>
+
+            <!-- OTP Form -->
+            <form id="otpForm">
+                <div class="text-center mb-16">
+                    <i class="fas fa-shield-halved text-accent" style="font-size: 2.5rem; margin-bottom: 12px;"></i>
+                    <h4>OTP Verification</h4>
+                    <p class="text-xs">We've sent a 6-digit code to your email.</p>
+                </div>
+
+                <div class="form-group">
+                    <div class="flex gap-8 justify-center" id="otpInputs">
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                        <input type="text" maxlength="1" class="form-control text-center" style="width: 45px; height: 45px; font-size: 1.2rem;" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full btn-lg">Verify & Login</button>
+                
+                <div class="mt-16 text-center text-xs">
+                    Didn't receive code? <a href="#" id="resendOtp">Resend OTP</a> (45s)
+                </div>
+            </form>
+
+            <div class="auth-footer mt-24 text-center text-xs">
+                <p>Secured by AttendIQ Cloud Auth</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const otpForm = document.getElementById('otpForm');
+        const otpInputs = document.querySelectorAll('#otpInputs input');
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = (loginForm.querySelector('input[type="email"]')?.value || '').trim();
+            localStorage.setItem('attendiq_faculty_email', email);
+            loginForm.style.display = 'none';
+            otpForm.style.display = 'block';
+            otpInputs[0].focus();
+        });
+
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('keyup', (e) => {
+                if (e.key >= 0 && e.key <= 9) {
+                    if (index < otpInputs.length - 1) otpInputs[index + 1].focus();
+                } else if (e.key === 'Backspace') {
+                    if (index > 0) otpInputs[index - 1].focus();
+                }
+            });
+        });
+
+        otpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            handleFacultyLogin();
+        });
+    </script>
+    <script src="js/api-client.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+</body>
+</html>

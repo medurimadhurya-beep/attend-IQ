@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard | AttendIQ</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-analytics-compat.js"></script>
+</head>
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon">S</div>
+                <div>
+                    <div class="logo-text">AttendIQ</div>
+                    <div class="logo-sub">Student Portal</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-title">Main</div>
+                <button class="nav-item active" data-section="overview">
+                    <i class="fas fa-grid-2"></i>
+                    <span>Overview</span>
+                </button>
+                <button class="nav-item" data-section="records">
+                    <i class="fas fa-list-check"></i>
+                    <span>My Record</span>
+                </button>
+                <button class="nav-item" data-section="attendance-details">
+                    <i class="fas fa-chart-simple"></i>
+                    <span>Details of Attendance</span>
+                </button>
+                <button class="nav-item" data-section="get-attendance">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Get Attendance</span>
+                    <span class="nav-badge">Live</span>
+                </button>
+
+                <div class="nav-section-title">Analysis & Docs</div>
+                <button class="nav-item" data-section="prediction">
+                    <i class="fas fa-wand-magic-sparkles"></i>
+                    <span>Prediction</span>
+                </button>
+                <button class="nav-item" data-section="documents">
+                    <i class="fas fa-folder-open"></i>
+                    <span>My Documents</span>
+                </button>
+                <button class="nav-item" data-section="reports">
+                    <i class="fas fa-file-arrow-down"></i>
+                    <span>Report and Download</span>
+                </button>
+
+                <div class="nav-section-title">Personal</div>
+                <button class="nav-item" data-section="profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Profile of the Student</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-ghost btn-full" onclick="window.location.href='index.html'">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="hamburger" id="hamburger">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h3 id="currentSectionTitle">Overview</h3>
+                </div>
+                <div class="topbar-right">
+                    <button class="btn btn-ghost btn-sm" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <div class="divider" style="width: 1px; height: 24px; margin: 0 8px;"></div>
+                    <div class="flex items-center gap-12">
+                        <div class="text-right hidden sm-block">
+                            <h5 style="margin: 0;" id="topbarName">Loading...</h5>
+                            <p class="text-xs" style="margin: 0;" id="topbarReg">--</p>
+                        </div>
+                        <div class="avatar-md avatar-placeholder" id="topbarAvatar">--</div>
+                    </div>
+                </div>
+            </header>
+
+            <main>
+                <!-- Section: Overview -->
+                <section id="overview" class="page-section active">
+                    <div class="grid-2">
+                        <div class="glass-card">
+                            <div class="section-header">
+                                <h4 class="section-title">
+                                    <div class="title-icon"><i class="fas fa-chart-pie"></i></div>
+                                    Course-wise Attendance
+                                </h4>
+                            </div>
+                            <div class="mt-24" style="height: 380px;">
+                                <canvas id="verticalAttendanceChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <div class="section-header">
+                                <h4 class="section-title">
+                                    <div class="title-icon"><i class="fas fa-compass"></i></div>
+                                    Quick Overview
+                                </h4>
+                            </div>
+                            <div class="flex-col gap-12">
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-grid-2"></i> Overview
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-list-check"></i> My Record
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-folder-open"></i> My Documents
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-wand-magic-sparkles"></i> Prediction
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-file-arrow-down"></i> Report and Download
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-chart-simple"></i> Details of Attendance
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-user-circle"></i> Profile of the Student
+                                </div>
+                                <div class="nav-item" style="cursor: default; background: var(--bg-glass);">
+                                    <i class="fas fa-qrcode"></i> Get Attendance
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: My Record -->
+                <section id="records" class="page-section">
+                    <div class="glass-card">
+                        <div class="section-header">
+                            <h4 class="section-title">Attendance Log</h4>
+                            <div class="flex gap-8">
+                                <button class="btn btn-ghost btn-sm">This Month</button>
+                                <button class="btn btn-outline btn-sm"><i class="fas fa-filter"></i> Filter</button>
+                            </div>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Subject</th>
+                                        <th>Time Slot</th>
+                                        <th>Faculty</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Details of Attendance -->
+                <section id="attendance-details" class="page-section">
+                    <div class="grid-3" id="detailsContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Section: Prediction -->
+                <section id="prediction" class="page-section">
+                    <div class="alert alert-info mb-24">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>Smart Advice:</strong> You need to attend 12 more classes in "Operating Systems" to maintain your 75% target.
+                        </div>
+                    </div>
+                    <div class="grid-3" id="predictionContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </section>
+
+                <!-- Section: Documents -->
+                <section id="documents" class="page-section">
+                    <!-- Hidden File Input for AI Scan -->
+                    <input type="file" id="aiScanInput" class="hidden" accept=".pdf,.jpg,.jpeg,.png">
+                    
+                    <div class="glass-card mb-24 anim-fade" style="border: 1px solid var(--accent);">
+                        <div class="flex items-center gap-12 mb-16">
+                            <div class="logo-icon" style="width:40px;height:40px;background:var(--gradient-accent);"><i class="fas fa-robot"></i></div>
+                            <div>
+                                <h4 class="m-0">AI-Powered Document Verification</h4>
+                                <p class="text-xs text-muted">Upload OD or ML for instant AI authentication</p>
+                            </div>
+                        </div>
+                        <div id="aiScanArea" class="py-32 text-center bg-glass rounded mb-16" style="border: 2px dashed rgba(108, 99, 255, 0.3);">
+                            <i class="fas fa-cloud-arrow-up fa-2x text-accent mb-8"></i>
+                            <p class="text-sm">Scan official certificate for On-Duty (OD) or Medical Leave (ML)</p>
+                        </div>
+                        <div class="flex gap-12">
+                            <button class="btn btn-primary btn-full" onclick="startAIScan('OD')">
+                                <i class="fas fa-qrcode"></i> Scan On-Duty (OD)
+                            </button>
+                            <button class="btn btn-outline btn-full" onclick="startAIScan('ML')">
+                                <i class="fas fa-file-medical"></i> Scan Medical (ML)
+                            </button>
+                        </div>
+                    </div>
+                    <div class="grid-2">
+                        <div class="glass-card">
+                            <h4>EMI Documents</h4>
+                            <div class="divider"></div>
+                            <div class="flex-col gap-12" id="emiDocs">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                        <div class="glass-card">
+                            <h4>Approved Documents</h4>
+                            <div class="divider"></div>
+                            <div class="flex-col gap-12" id="approvedDocs">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Reports -->
+                <section id="reports" class="page-section">
+                    <div class="glass-card">
+                        <h4>Download Center</h4>
+                        <p class="mb-24">Generate and download official attendance reports.</p>
+                        <div class="grid-2">
+                            <div class="glass-card" style="background: rgba(108,99,255,0.05);">
+                                <i class="fas fa-file-pdf text-danger mb-8" style="font-size: 1.5rem;"></i>
+                                <h5>Monthly Progress Report</h5>
+                                <p class="text-xs mb-16">March 2026 Summary</p>
+                                <button class="btn btn-primary btn-sm btn-full"><i class="fas fa-download"></i> Download</button>
+                            </div>
+                            <div class="glass-card" style="background: rgba(108,99,255,0.05);">
+                                <i class="fas fa-file-excel text-success mb-8" style="font-size: 1.5rem;"></i>
+                                <h5>Detailed record export</h5>
+                                <p class="text-xs mb-16">Full semester history (.csv)</p>
+                                <button class="btn btn-primary btn-sm btn-full"><i class="fas fa-download"></i> Download</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Profile -->
+                <section id="profile" class="page-section">
+                    <div class="glass-card">
+                        <div class="flex items-center gap-24 mb-24">
+                            <div class="avatar-xl avatar-placeholder" id="profileAvatar" style="font-size: 2.5rem;">--</div>
+                            <div>
+                                <h2 id="profileName">Loading...</h2>
+                                <p>Registration No: <span class="text-primary font-semibold" id="profileReg">--</span></p>
+                                <span class="badge badge-success">Active Student</span>
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="grid-2 mt-24">
+                            <div class="form-group">
+                                <label class="form-label">Institute</label>
+                                <div class="form-control">School of Computer Science & Engineering</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Semester</label>
+                                <div class="form-control">4th Semester (Year 2)</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Program & Section</label>
+                                <div class="form-control" id="profileSection">B.Tech CSE - Section R</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Specialization</label>
+                                <div class="form-control">Artificial Intelligence & ML</div>
+                            </div>
+                        </div>
+                        <h4 class="mt-24 mb-16">Contact Information</h4>
+                        <div class="grid-2">
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <div class="form-control" id="profileEmail">student@srmap.edu.in</div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone</label>
+                                <div class="form-control">+91 98765 43210</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section: Get Attendance -->
+                <section id="get-attendance" class="page-section">
+                    <div class="glass-card text-center py-24">
+                        <i class="fas fa-satellite-dish text-accent mb-16" style="font-size: 3rem;"></i>
+                        <h3>Attendance Check-in</h3>
+                        <p class="mb-24">Mark your attendance for <strong>Computer Networks</strong> (10:00 AM)</p>
+                        
+                        <div class="flex justify-center gap-20 mb-24">
+                            <button class="btn btn-primary btn-lg" id="btnMethodCode">
+                                <i class="fas fa-keyboard"></i> Use Code
+                            </button>
+                            <button class="btn btn-outline btn-lg" id="btnMethodQR">
+                                <i class="fas fa-qrcode"></i> Scan QR
+                            </button>
+                        </div>
+
+                        <div id="attendanceMethodArea" class="hidden">
+                            <div class="divider"></div>
+                            
+                            <!-- GPS Activity -->
+                            <div id="gpsStatus" class="alert alert-info mb-16">
+                                <i class="fas fa-location-dot"></i>
+                                <span>Activating GPS Tracker...</span>
+                            </div>
+
+                            <div id="codeArea" class="hidden">
+                                <h5>Enter 6-Digit Code</h5>
+                                <div class="flex justify-center gap-8 mb-16 mt-16">
+                                    <input type="text" maxlength="6" id="attendanceCodeInput" class="form-control text-center" style="width: 200px; font-size: 1.5rem; letter-spacing: 4px;">
+                                </div>
+                                <button class="btn btn-primary" id="submitCode">Submit Attendance</button>
+                            </div>
+
+                            <div id="qrArea" class="hidden">
+                                <h5>Scanning QR Code</h5>
+                                <div class="glass-card mt-16 mx-auto" style="width: 250px; height: 250px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--accent); position: relative; overflow: hidden;">
+                                    <video id="attendanceVideo" autoplay playsinline style="width: 100%; height: 100%; object-fit: cover;"></video>
+                                    <div class="scanner-overlay" style="position: absolute; inset: 0; background: linear-gradient(rgba(108, 99, 255, 0.1), rgba(108, 99, 255, 0.1)); pointer-events: none;"></div>
+                                    <div class="scanner-line" style="position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: var(--accent); animation: scanLine 2s linear infinite;"></div>
+                                </div>
+                                <style>
+                                    @keyframes scanLine {
+                                        0% { top: 0; }
+                                        100% { top: 100%; }
+                                    }
+                                </style>
+                                <p class="text-xs mt-16 text-muted">Point your camera at the faculty's screen</p>
+                                <button class="btn btn-primary mt-16" id="simScan">Simulate Scan</button>
+                            </div>
+
+                            <p class="text-xs text-danger mt-16">
+                                <i class="fas fa-triangle-exclamation"></i>
+                                Anti-Proxy Mode: Switching tabs or moving out of range will mark you absent.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- AI Chatbot -->
+    <button class="chatbot-btn" id="chatbotToggle">
+        <i class="fas fa-robot"></i>
+        <div class="notif-dot"></div>
+    </button>
+
+    <div class="chatbot-window hidden" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="avatar-sm avatar-placeholder">AI</div>
+            <div>
+                <h4>AttendIQ Assistant</h4>
+                <p>Online | Ask me anything</p>
+            </div>
+            <button class="modal-close" style="position:static; margin-left:auto; background:none; border:none; color:#fff;" id="closeChat">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-bubble ai">
+                Hello Arjun! I'm your AttendIQ assistant. I can help you with your attendance records, predictions, or documents. How can I help today?
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Type a message...">
+            <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script src="js/srmap-db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/attendance.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script>
+        // Hamburger Menu
+        const hamburger = document.getElementById('hamburger');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        hamburger.addEventListener('click', () => {
+            sidebar.classList.add('open');
+            sidebarOverlay.classList.add('active');
+        });
+
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.remove('open');
+            sidebarOverlay.classList.remove('active');
+        });
+
+        // Section Switching
+        const navItems = document.querySelectorAll('.nav-item');
+        const pageSections = document.querySelectorAll('.page-section');
+        const sectionTitle = document.getElementById('currentSectionTitle');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-section');
+                if (!target) return;
+
+                // Update nav
+                navItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+
+                // Update sections
+                pageSections.forEach(s => s.classList.remove('active'));
+                document.getElementById(target).classList.add('active');
+
+                // Update title
+                sectionTitle.innerText = item.querySelector('span').innerText;
+
+                // Close sidebar on mobile
+                sidebar.classList.remove('open');
+                sidebarOverlay.classList.remove('active');
+            });
+        });
+    </script>
+    <script src="js/api-client.js"></script>
+    <script type="module" src="js/firebase-config.js"></script>
+</body>
+</html>
